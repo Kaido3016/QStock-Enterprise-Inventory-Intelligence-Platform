@@ -2,7 +2,9 @@
 
 > **Production-oriented AI engineering platform for natural-language access to structured inventory data, secure NL→SQL, operational workflows, and measurable AI reliability.**
 
-**250+ users** · **Python** · **FastAPI** · **PostgreSQL** · **React/TypeScript** · **OpenAI** · **Ollama** · **Docker** · **GitHub Actions**
+**250+ users** · **10,000+ inventory items** · **80% less time spent on inventory work** · **95% fewer lost items** · **90% SQL execution accuracy (200 test questions)**
+
+**Python** · **FastAPI** · **PostgreSQL** · **React/TypeScript** · **OpenAI** · **Ollama** · **Docker** · **GitHub Actions**
 
 ---
 
@@ -13,6 +15,18 @@ QStock is an end-to-end inventory intelligence platform developed for **Scouts M
 The platform combines inventory operations with an AI assistant that allows users to ask questions about structured business data in natural language. Instead of exposing raw SQL directly to users, QStock applies a controlled **natural-language-to-SQL (NL→SQL)** workflow with deterministic routing, reusable query templates, LLM-assisted generation for harder requests, SQL validation, read-only execution, and grounded responses.
 
 QStock is engineered as a complete application rather than an isolated LLM demo, combining AI orchestration, relational data, authentication, authorization, frontend workflows, safety controls, evaluation, observability, automated testing, and CI/CD.
+
+## Verified Metrics & Real-World Impact
+
+| Metric | Result | What it measures |
+|---|---:|---|
+| Active user adoption | **250+ users** | Users supported within one organization |
+| Inventory scale | **10,000+ items** | Inventory records managed by the platform |
+| Inventory-work time | **80% reduction** | Verified reduction in time spent on inventory work |
+| Lost items | **95% reduction** | Verified decrease in lost items |
+| NL→SQL model quality | **90% SQL execution accuracy** | Evaluation across **200 test questions** |
+
+The business-impact figures reflect the reported outcomes of QStock's use in the organization. SQL execution accuracy is specific to the 200-question NL→SQL evaluation; it should not be interpreted as a score for every AI capability in the platform.
 
 ## Why QStock?
 
@@ -131,6 +145,8 @@ QStock includes a versioned evaluation and regression suite covering:
 - SQL safety violations
 - Sensitive-data requests
 - Prompt-injection attempts
+
+**Measured NL→SQL result:** 90% SQL execution accuracy across 200 test questions. This result applies to that evaluation set and its test conditions; it is not a universal accuracy guarantee for all questions or all AI features.
 
 Deterministic regression tests do not require external LLM calls, making them suitable for repeatable CI execution.
 
@@ -357,9 +373,11 @@ npm run build
 
 ## Real-World Impact
 
-QStock was developed for **Scouts Musulmans de Montréal** and has supported **250+ users**.
+QStock was developed for **Scouts Musulmans de Montréal** and has supported **250+ users** managing **10,000+ inventory items**.
 
-This makes QStock particularly valuable as an AI engineering portfolio project because the AI layer is integrated into an operational application with real users rather than presented only as a standalone prototype.
+Verified operational outcomes include **80% less time spent on inventory work** and **95% fewer lost items**. The NL→SQL evaluation achieved **90% SQL execution accuracy across 200 test questions**.
+
+These figures make QStock particularly valuable as an AI engineering portfolio project: it combines a measured AI evaluation with real organizational adoption and documented operational impact, rather than presenting only a standalone prototype.
 
 The project demonstrates:
 
