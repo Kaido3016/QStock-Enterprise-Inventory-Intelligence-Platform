@@ -1,8 +1,8 @@
 # QStock AI Performance & Cost
 
-Phase 4 establishes a measurable performance baseline without adding a mandatory external observability dependency.
+This document distinguishes the existing offline microbenchmark from live end-to-end performance measurements.
 
-## What is already optimized
+## Existing deterministic fast paths
 
 - SQL templates bypass the LLM for known query shapes.
 - Simple aggregate/list responses can bypass answer-generation LLM calls.
@@ -11,49 +11,54 @@ Phase 4 establishes a measurable performance baseline without adding a mandatory
 - Qwen thinking is disabled for deterministic SQL/answer workloads.
 - SQL and answer context/token budgets are configurable.
 
-## Metrics
+## Metrics collector
 
-`src/ai/performance.py` provides a bounded in-process collector for aggregate:
+backend/src/ai/performance.py provides a bounded, thread-safe, process-local collector for aggregate:
+- request count;
+- total latency p50/p95;
+- LLM call count;
+- input/output token totals;
+- estimated cost;
+- deterministic-answer rate;
+- SQL-template hit rate.
 
-- request count
-- total latency p50/p95
-- LLM call count
-- input/output token totals
-- estimated cost
-- deterministic-answer rate
-- SQL-template hit rate
+The collector is in memory and resets when the process restarts. It is not, by itself, a durable monitoring or production telemetry backend. It must never receive prompts, SQL, user IDs, emails, or other PII.
 
-The collector must never receive prompts, SQL, user IDs, emails, or other PII.
+## Offline microbenchmark
 
-## Offline benchmark
+Run from backend/:
 
-From `backend/`:
-
-```bash
+~~~bash
 python scripts/benchmark_ai_performance.py
-```
+~~~
 
-The benchmark deliberately performs no network or database calls. It measures the cheap deterministic routing path and provides a regression baseline.
+The script runs five fixed English/French intent examples and measures intent-classification latency. It makes no network, LLM, or database calls. It is useful as a deterministic fast-path regression check, but it is **not** an end-to-end benchmark and does not measure live provider latency, database latency, answer quality, concurrency, or production throughput.
 
-## Live production benchmark
+Record the commit SHA, Python version, OS, hardware, and raw output when comparing runs. The five-case sample is too small to establish a stable service-level percentile.
 
-For a representative deployed dataset, collect at least 100 requests and report:
+## Live end-to-end benchmark still required
 
-| Metric | Target |
-|---|---:|
-| p50 total latency | < 2 s for deterministic paths |
-| p95 total latency | < 5 s for deterministic paths |
-| LLM calls / simple list query | 0 |
-| LLM calls / template query | 0 for SQL + 0 for deterministic answer |
-| SQL execution timeout | 10 s hard limit |
-| answer context rows | <= configured limit |
+For a representative isolated deployment, collect at least 100 requests per workload class and report:
 
-LLM-backed requests depend on the selected model, hardware and network, so their latency must be measured in the actual deployment rather than claimed from local code.
+| Metric | Suggested target / reporting rule |
+|---|---|
+| p50 and p95 total latency | Report measured values separately for deterministic and LLM-backed requests |
+| LLM calls per request | Report by request category |
+| Input/output tokens | Report provider-reported counts where available |
+| Estimated cost | State provider, model, pricing date, and calculation |
+| Template hit rate | Report for the measured workload mix |
+| Error / timeout rate | Report counts and denominator |
+| Concurrency | Record virtual users, arrival rate, and duration |
+| Database latency | Measure separately from model latency |
+
+The earlier p50/p95 thresholds of 2 s and 5 s are **proposed targets**, not measured results or validated SLOs. Do not present them as achieved performance.
+
+LLM-backed latency depends on provider, model, hardware, network, prompt size, and concurrency. It must be measured in the actual target environment. Do not infer it from the five-case offline microbenchmark.
 
 ## Cost accounting
 
-For providers that expose token usage, populate `AIRequestMetric.input_tokens` and `output_tokens`, then calculate cost using the provider/model price table configured for the deployment. Never hard-code a stale price into application correctness logic.
+For providers that expose token usage, populate AIRequestMetric.input_tokens and output_tokens, then calculate cost using the provider/model price table applicable to the measurement date. Never hard-code a stale price into application correctness logic.
 
 ## Performance regression rule
 
-A future change should not be merged if it materially increases p95 latency, LLM calls, or token consumption for the same evaluation dataset without an explicit reason documented in the PR.
+For the same workload, compare p50/p95 latency, LLM calls, token consumption, and error rate. Document model/configuration changes and do not merge a material regression without an explicit reason.
