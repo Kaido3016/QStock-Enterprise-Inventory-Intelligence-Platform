@@ -89,7 +89,7 @@ jobs:
           APP_VERSION: 1.0.0
 
       - name: Build Docker images
-        run: docker compose build --progress plain
+        run: docker compose --progress plain build
         env:
           POSTGRES_DB: qr_inventory
           POSTGRES_USER: qr_admin
