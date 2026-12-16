@@ -29,7 +29,7 @@ The collector is in memory and resets when the process restarts. It is not, by i
 Run from backend/:
 
 ~~~bash
-python scripts/benchmark_ai_performance.py
+python scripts/benchmark_ai_performance.py --iterations 1000 --warmup 100
 ~~~
 
 The script runs five fixed English/French intent examples and measures intent-classification latency. It makes no network, LLM, or database calls. It is useful as a deterministic fast-path regression check, but it is **not** an end-to-end benchmark and does not measure live provider latency, database latency, answer quality, concurrency, or production throughput.
