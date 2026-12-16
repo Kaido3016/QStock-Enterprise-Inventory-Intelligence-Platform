@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -23,34 +23,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract image metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/qstock-backend
-          tags: |
-            type=ref,event=tag
-            type=raw,value=latest
-
-      - name: Build and push backend image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-
-      - name: Build frontend image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/qstock-frontend:${{ github.ref_name }}
-            ghcr.io/${{ github.repository_owner }}/qstock-frontend:latest
-
-      - name: Release summary
+      # Build with the runner's default Docker builder, then push with the
+      # Docker CLI. This avoids provisioning a separate BuildKit container.
+      - name: Build and push QStock images
+        shell: bash
+        env:
+          REGISTRY: ghcr.io
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          echo "Released QStock ${GITHUB_REF_NAME}"
-          echo "Backend: ghcr.io/${GITHUB_REPOSITORY_OWNER}/qstock-backend:${GITHUB_REF_NAME#v}"
-          echo "Frontend: ghcr.io/${GITHUB_REPOSITORY_OWNER}/qstock-frontend:${GITHUB_REF_NAME}"
+          set -euo pipefail
+          owner_lc="$(printf '%s' "$REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          version="${RELEASE_TAG#v}"
+          backend_image="$REGISTRY/$owner_lc/qstock-backend"
+          frontend_image="$REGISTRY/$owner_lc/qstock-frontend"
+
+          docker build --pull -t "$backend_image:$version" -t "$backend_image:latest" ./backend
+          docker build --pull -t "$frontend_image:$version" -t "$frontend_image:latest" ./frontend
+
+          docker push "$backend_image:$version"
+          docker push "$backend_image:latest"
+          docker push "$frontend_image:$version"
+          docker push "$frontend_image:latest"
+
+          {
+            echo "## QStock release $RELEASE_TAG"
+            echo
+            echo "- Backend: $backend_image:$version"
+            echo "- Frontend: $frontend_image:$version"
+          } >> "$GITHUB_STEP_SUMMARY"
