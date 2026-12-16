@@ -32,9 +32,9 @@ Run from backend/:
 python scripts/benchmark_ai_performance.py --iterations 1000 --warmup 100
 ~~~
 
-The script runs five fixed English/French intent examples and measures intent-classification latency. It makes no network, LLM, or database calls. It is useful as a deterministic fast-path regression check, but it is **not** an end-to-end benchmark and does not measure live provider latency, database latency, answer quality, concurrency, or production throughput.
+The script runs six fixed English/French intent examples, including a follow-up with history and measures intent-classification latency. It makes no network, LLM, or database calls. It is useful as a deterministic fast-path regression check, but it is **not** an end-to-end benchmark and does not measure live provider latency, database latency, answer quality, concurrency, or production throughput.
 
-Record the commit SHA, Python version, OS, hardware, and raw output when comparing runs. The five-case sample is too small to establish a stable service-level percentile.
+Record the commit SHA, Python version, OS, hardware, and raw output when comparing runs. The default run collects 6,000 measured samples after 600 warm-up calls. This remains a microbenchmark of one local function, not a service-level percentile.
 
 ## Live end-to-end benchmark still required
 
