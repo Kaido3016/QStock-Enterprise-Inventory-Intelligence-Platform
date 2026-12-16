@@ -14,11 +14,22 @@ This document separates organizational outcomes from AI model evaluation. They m
 
 The 80% and 95% values are operational outcomes. The 90% value is a technical evaluation result. Do not describe the latter as 90% answer correctness across every workflow.
 
+## Important distinction: tracked CI suite vs. 200-question result
+
+The repository currently contains a separate offline CI dataset at:
+
+- backend/tests/ai_evaluation/dataset.json
+- backend/src/ai/evaluation.py
+
+The committed dataset contains **23 cases**: 17 intent-routing cases and 6 SQL-validation/security cases. It measures deterministic intent classification and whether selected SQL examples pass or fail the SQL guard. It does **not** execute generated SQL against expected result sets, and it is **not** the 200-question NL→SQL evaluation.
+
+The reported **90% SQL execution accuracy across 200 questions** is a separate confirmed evaluation result. The 200-question dataset and its raw per-question report are not currently identified by the tracked 23-case CI harness. Do not claim that running the current CI evaluator reproduces the 90% result.
+
 ## SQL evaluation definition
 
 **Reported result:** 90% SQL execution accuracy across a 200-question test set.
 
-SQL execution accuracy is the proportion of evaluation questions for which generated SQL executes successfully and satisfies the evaluation's correctness criteria. A query that merely parses or executes without error is not necessarily semantically correct. Where expected result sets are available, compare normalized returned values with expected results, not only database execution status.
+SQL execution accuracy should mean that the generated query executes and satisfies the evaluation's correctness criteria. A query that merely parses or executes without error is not necessarily semantically correct. Where expected result sets are available, compare normalized returned values with expected results, not only database execution status.
 
 For a reproducible release report, retain:
 - the exact 200-question dataset and its version/checksum;
@@ -31,7 +42,7 @@ For a reproducible release report, retain:
 - aggregate accuracy and error breakdown;
 - commit SHA, date, environment, and exact command.
 
-Do not publish private inventory records, prompts containing personal data, credentials, or raw customer information.
+Do not publish private inventory records, prompts containing personal data, credentials, or raw customer information. Use a sanitized or synthetic holdout dataset if the original evaluation contains sensitive material.
 
 ## Business outcome methodology
 
