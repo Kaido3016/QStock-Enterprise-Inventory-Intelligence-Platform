@@ -111,7 +111,7 @@ def main() -> None:
     if args.out:
         output = Path(args.out)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Report written to {output}")
 
 
