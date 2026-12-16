@@ -1,6 +1,6 @@
 # Multi-stage build for React frontend
 
-FROM node:20-bookworm-slim AS builder
+FROM public.ecr.aws/docker/library/node:20-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build
 
 
-FROM nginx:1.25-alpine
+FROM public.ecr.aws/docker/library/nginx:1.25-alpine
 
 
 RUN apk add --no-cache curl
